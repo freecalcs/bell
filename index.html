@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NNHS Bell Schedule</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fa;
+  color: #172b4d;
+}
+
+header {
+  background: #102b50;
+  color: white;
+  padding: 24px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 { margin: 0; font-size: 25px; }
+header p { margin: 6px 0 0; color: #c6d5e8; }
+
+.logo-tag {
+  background: #f28c28;
+  color: #102b50;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 1250px;
+  margin: 35px auto;
+  padding: 0 22px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.topbar h2 { margin: 0 0 6px; font-size: 26px; }
+#date { color: #718096; }
+
+select {
+  padding: 11px 14px;
+  border: 1px solid #d5deea;
+  border-radius: 10px;
+  background: white;
+  font-size: 14px;
+  color: #172b4d;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.timer-card {
+  background: linear-gradient(145deg, #102b50, #174879);
+  color: white;
+  border-radius: 22px;
+  padding: 35px 25px;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.timer-card:before {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border: 1px solid #ffffff18;
+  border-radius: 50%;
+  top: -140px;
+  right: -110px;
+}
+
+.timer-card:after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border: 1px solid #ffffff18;
+  border-radius: 50%;
+  bottom: -120px;
+  left: -100px;
+}
+
+.eyebrow {
+  color: #ffad55;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+#periodName {
+  font-size: 28px;
+  margin: 18px 0 5px;
+}
+
+#timer {
+  font-size: clamp(52px, 7vw, 78px);
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 20px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+#timerLabel {
+  color: #c6d5e8;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.progress {
+  width: 85%;
+  height: 7px;
+  background: #ffffff30;
+  border-radius: 20px;
+  margin: 25px 0;
+  overflow: hidden;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #f28c28;
+  border-radius: 20px;
+  transition: width .5s;
+}
+
+#nextInfo {
+  color: #d3dfed;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.schedule-card {
+  background: white;
+  border-radius: 22px;
+  padding: 27px;
+  box-shadow: 0 8px 30px #1e3a5f0c;
+}
+
+.schedule-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.schedule-heading h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.type-tag {
+  background: #fff1df;
+  color: #b85c00;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.period {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+  margin-bottom: 9px;
+  transition: .2s;
+}
+
+.period strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.period small { color: #718096; }
+
+.period .time {
+  font-size: 13px;
+  color: #52647a;
+  white-space: nowrap;
+}
+
+.period.active {
+  background: #fff5e9;
+  border: 2px solid #f28c28;
+}
+
+.period.active strong { color: #b85c00; }
+
+.period.passed { opacity: .48; }
+
+.status {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: bold;
+  color: white;
+  background: #f28c28;
+  padding: 4px 8px;
+  border-radius: 20px;
+  margin-top: 5px;
+}
+
+.empty {
+  text-align: center;
+  padding: 45px 15px;
+  color: #718096;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  color: #8492a6;
+  font-size: 13px;
+  padding: 28px;
+}
+
+@media(max-width: 850px) {
+  .dashboard { grid-template-columns: 1fr; }
+  .timer-card { min-height: 360px; }
+}
+
+@media(max-width: 500px) {
+  header { padding: 20px; }
+  header h1 { font-size: 21px; }
+  .logo-tag { display: none; }
+  main { margin-top: 24px; }
+  .schedule-card { padding: 17px; }
+  .period { padding: 12px 10px; }
+  .period .time { font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>NNHS Bell Schedule</h1>
+    <p>Naperville North High School</p>
+  </div>
+  <div class="logo-tag">STUDENT TOOLS</div>
+</header>
+
+<main>
+
+  <div class="topbar">
+    <div>
+      <h2 id="dayTitle">Today's Schedule</h2>
+      <div id="date"></div>
+    </div>
+
+    <select id="daySelect" onchange="changeDay()">
+      <option value="auto">Today's Schedule</option>
+      <option value="Monday">Monday</option>
+      <option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option>
+      <option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option>
+    </select>
+  </div>
+
+  <div class="dashboard">
+
+    <section class="timer-card">
+      <div class="eyebrow" id="timerEyebrow">CURRENTLY</div>
+
+      <h2 id="periodName">Loading...</h2>
+
+      <div id="timer">00:00</div>
+
+      <div id="timerLabel">TIME REMAINING</div>
+
+      <div class="progress">
+        <div id="progressBar"></div>
+      </div>
+
+      <div id="nextInfo">Loading schedule...</div>
+    </section>
+
+    <section class="schedule-card">
+      <div class="schedule-heading">
+        <h2>Daily Schedule</h2>
+        <span class="type-tag" id="scheduleType">Regular</span>
+      </div>
+
+      <div id="scheduleList"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  Built to make student life easier at Naperville North.
+</footer>
+
+<script>
+
+// ALL TIMES ARE TAKEN FROM THE NNHS SCHEDULE IMAGE.
+
+const schedules = {
+
+  Monday: {
+    type: "Regular Schedule",
+    periods: [
+      { name: "Period 1", start: "07:45", end: "08:35" },
+      { name: "Period 2", start: "08:41", end: "09:34" },
+      { name: "Period 3", start: "09:40", end: "10:30" },
+      { name: "Period 4", start: "10:36", end: "11:26" },
+      { name: "Period 5", start: "11:32", end: "12:22" },
+      { name: "Period 6", start: "12:28", end: "13:18" },
+      { name: "Period 7", start: "13:24", end: "14:14" },
+      { name: "Period 8", start: "14:20", end: "15:10" }
+    ]
+  },
+
+  Tuesday: {
+    type: "Homeroom",
+    periods: [
+      { name: "Period 1", start: "07:45", end: "08:30" },
+      { name: "Period 2", start: "08:35", end: "09:20" },
+      { name: "Homeroom", start: "09:25", end: "10:10" },
+      { name: "Period 3", start: "10:15", end: "11:00" },
+      { name: "Period 4", start: "11:05", end: "11:50" },
+      { name: "Period 5", start: "11:55", end: "12:40" },
+      { name: "Period 6", start: "12:45", end: "13:30" },
+      { name: "Period 7", start: "13:35", end: "14:20" },
+      { name: "Period 8", start: "14:25", end: "15:10" }
+    ]
+  },
+
+  Wednesday: {
+    type: "Late Start",
+    periods: [
+      { name: "Period 1", start: "09:00", end: "09:42" },
+      { name: "Period 2", start: "09:47", end: "10:29" },
+      { name: "Period 3", start: "10:34", end: "11:16" },
+      { name: "Period 4", start: "11:21", end: "12:03" },
+      { name: "Period 5", start: "12:08", end: "12:49" },
+      { name: "Period 6", start: "12:54", end: "13:36" },
+      { name: "Period 7", start: "13:41", end: "14:23" },
+      { name: "Period 8", start: "14:28", end: "15:10" }
+    ]
+  },
+
+  Thursday: {
+    type: "Homeroom",
+    periods: [
+      { name: "Period 1", start: "07:45", end: "08:30" },
+      { name: "Period 2", start: "08:35", end: "09:20" },
+      { name: "Homeroom", start: "09:25", end: "10:10" },
+      { name: "Period 3", start: "10:15", end: "11:00" },
+      { name: "Period 4", start: "11:05", end: "11:50" },
+      { name: "Period 5", start: "11:55", end: "12:40" },
+      { name: "Period 6", start: "12:45", end: "13:30" },
+      { name: "Period 7", start: "13:35", end: "14:20" },
+      { name: "Period 8", start: "14:25", end: "15:10" }
+    ]
+  },
+
+  Friday: {
+    type: "Regular Schedule",
+    periods: [
+      { name: "Period 1", start: "07:45", end: "08:35" },
+      { name: "Period 2", start: "08:41", end: "09:34" },
+      { name: "Period 3", start: "09:40", end: "10:30" },
+      { name: "Period 4", start: "10:36", end: "11:26" },
+      { name: "Period 5", start: "11:32", end: "12:22" },
+      { name: "Period 6", start: "12:28", end: "13:18" },
+      { name: "Period 7", start: "13:24", end: "14:14" },
+      { name: "Period 8", start: "14:20", end: "15:10" }
+    ]
+  }
+};
+
+let selectedDay = "auto";
+
+function getDay() {
+  if (selectedDay !== "auto") return selectedDay;
+
+  return [
+    "Sunday", "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday"
+  ][new Date().getDay()];
+}
+
+function minutes(time) {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function formatTime(time) {
+  let [h, m] = time.split(":").map(Number);
+  const suffix = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+function renderSchedule() {
+  const day = getDay();
+  const data = schedules[day];
+
+  document.getElementById("dayTitle").textContent =
+    selectedDay === "auto" ? "Today's Schedule" : day + "'s Schedule";
+
+  document.getElementById("scheduleType").textContent =
+    data ? data.type : "No School";
+
+  const list = document.getElementById("scheduleList");
+
+  if (!data) {
+    list.innerHTML = `<div class="empty">
+      No regular school schedule is listed for ${day}.<br>
+      Enjoy your day!
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = data.periods.map((p, i) => `
+    <div class="period" id="period-${i}">
+      <div>
+        <strong>${p.name}</strong>
+        <small>${formatTime(p.start)} – ${formatTime(p.end)}</small>
+        <div class="period-status"></div>
+      </div>
+      <div class="time">${formatTime(p.start)}</div>
+    </div>
+  `).join("");
+}
+
+function updateTimer() {
+  const now = new Date();
+  const day = getDay();
+  const data = schedules[day];
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+
+  if (!data) {
+    document.getElementById("periodName").textContent = "No School";
+    document.getElementById("timer").textContent = "--:--";
+    document.getElementById("timerLabel").textContent = "Enjoy your day!";
+    document.getElementById("nextInfo").textContent =
+      "There is no regular weekday schedule today.";
+    document.getElementById("progressBar").style.width = "0%";
+    return;
+  }
+
+  const current = now.getHours() * 3600 +
+                  now.getMinutes() * 60 +
+                  now.getSeconds();
+
+  const periods = data.periods;
+
+  const active = periods.findIndex(p =>
+    current >= minutes(p.start) * 60 &&
+    current < minutes(p.end) * 60
+  );
+
+  periods.forEach((p, i) => {
+    const el = document.getElementById(`period-${i}`);
+    if (!el) return;
+
+    const start = minutes(p.start) * 60;
+    const end = minutes(p.end) * 60;
+
+    el.classList.toggle("active", i === active);
+    el.classList.toggle("passed", current >= end);
+
+    const status = el.querySelector(".period-status");
+    status.innerHTML = i === active
+      ? '<span class="status">HAPPENING NOW</span>'
+      : "";
+  });
+
+  if (active !== -1) {
+    const p = periods[active];
+    const start = minutes(p.start) * 60;
+    const end = minutes(p.end) * 60;
+    const remaining = end - current;
+
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+
+    const progress = ((current - start) / (end - start)) * 100;
+
+    document.getElementById("timerEyebrow").textContent = "CURRENTLY";
+    document.getElementById("periodName").textContent = p.name;
+    document.getElementById("timer").textContent =
+      `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    document.getElementById("timerLabel").textContent = "TIME REMAINING";
+    document.getElementById("progressBar").style.width =
+      progress + "%";
+
+    const next = periods[active + 1];
+
+    document.getElementById("nextInfo").textContent = next
+      ? `Ends at ${formatTime(p.end)} · Next: ${next.name} at ${formatTime(next.start)}`
+      : `Ends at ${formatTime(p.end)} · Last period of the day`;
+
+  } else {
+    const next = periods.find(p => current < minutes(p.start) * 60);
+
+    if (next) {
+      const until = minutes(next.start) * 60 - current;
+      const mins = Math.floor(until / 60);
+      const secs = until % 60;
+
+      document.getElementById("timerEyebrow").textContent = "UP NEXT";
+      document.getElementById("periodName").textContent = next.name;
+      document.getElementById("timer").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      document.getElementById("timerLabel").textContent =
+        "UNTIL NEXT PERIOD";
+      document.getElementById("nextInfo").textContent =
+        `Starts at ${formatTime(next.start)}`;
+    } else {
+      document.getElementById("timerEyebrow").textContent = "ALL DONE";
+      document.getElementById("periodName").textContent =
+        "School day finished";
+      document.getElementById("timer").textContent = "DONE";
+      document.getElementById("timerLabel").textContent =
+        "HAVE A GREAT DAY!";
+      document.getElementById("nextInfo").textContent =
+        "All scheduled periods have ended.";
+    }
+
+    document.getElementById("progressBar").style.width = "0%";
+  }
+}
+
+function changeDay() {
+  selectedDay = document.getElementById("daySelect").value;
+  renderSchedule();
+  updateTimer();
+}
+
+renderSchedule();
+updateTimer();
+setInterval(updateTimer, 1000);
+
+</script>
+</body>
+</html>
